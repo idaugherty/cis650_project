@@ -9,7 +9,7 @@ with st.form("update_report_export_time"):
         key="export_time",
     )
     report_id = st.text_input("Report ID")
-    submitted = st.form_submit_button("Submit and Save Export TIme")
+    submitted = st.form_submit_button("Submit and Save Export Time")
 if submitted:
     if export_time and report_id:
         export_time_bool = repository.update_export_time(report_id, export_time)
