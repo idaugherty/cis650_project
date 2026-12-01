@@ -8,6 +8,9 @@ CREATE TABLE IF NOT EXISTS Employee (
     UserRole TEXT NOT NULL DEFAULT 'Employee',
     CanViewEmployees INTEGER NOT NULL DEFAULT 0,
     CanExportReports INTEGER NOT NULL DEFAULT 0
+    CHECK (UserRole IN ('Employee', 'HRAdmin')),
+    CHECK (CanViewEmployees IN (0, 1)),
+    CHECK (CanExportReports IN (0, 1))
 );
 
 CREATE TABLE IF NOT EXISTS Shift (

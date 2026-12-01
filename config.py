@@ -36,6 +36,7 @@ REPORT_FIELDS = [
     "ActualStartTime",
     "ActualEndTime",
     "HoursWorked",
+    "TotalHoursWorked",
     "WorkStatus"
 ]
 
