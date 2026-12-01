@@ -1,4 +1,4 @@
-#implementing CRUS SQL commands; only used for read/write operations for the db
+#implementing CRUD SQL commands; only used for read/write operations for the db
 from db.db import get_connection
 
 #Retrieve a specific employee
