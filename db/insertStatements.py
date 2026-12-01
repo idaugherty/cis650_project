@@ -1,8 +1,7 @@
-
-from database import get_connection, initialize_db
+from .db import get_connection, init_db
 
 def seed_database():
-    initialize_db()
+    init_db()
     connection = get_connection()
     cursor = connection.cursor()
 
@@ -23,7 +22,7 @@ def seed_database():
         (2, "Benjamin", "Lewis", "1999-08-22",
          "205 Oak St, Murray, KY", "2024-03-18")
     )
-    
+
     cursor.execute(
         """INSERT INTO Employee
         (EmployeeID, EmployeeFirstName, EmployeeLastName,
@@ -42,13 +41,24 @@ def seed_database():
          "410 Maple St, Murray, KY", "2025-05-12")
     )
 
-    #each shift is 6 hours.
-    #four shifts per day, Monday through Saturday.
+    #Assign HR administrator role and permissions
+    cursor.execute(
+        """UPDATE Employee
+        SET UserRole = ?,
+            CanViewEmployees = ?,
+            CanExportReports = ?
+        WHERE EmployeeID = ?""",
+        ("HRAdmin", 1, 1, 1)
+    )
+
+    #Each shift is 6 hours.
+    #Four shifts per day, Monday through Saturday.
     shift_sql = """
         INSERT INTO Shift
         (ShiftID, ShiftDay, ShiftDate, ShiftStartTime, ShiftEndTime)
         VALUES (?, ?, ?, ?, ?)
     """
+
     #Monday
     cursor.execute(shift_sql, (1, "Monday", "2026-11-02", "00:00", "06:00"))
     cursor.execute(shift_sql, (2, "Monday", "2026-11-02", "06:00", "12:00"))
@@ -85,12 +95,14 @@ def seed_database():
     cursor.execute(shift_sql, (23, "Saturday", "2026-11-07", "12:00", "18:00"))
     cursor.execute(shift_sql, (24, "Saturday", "2026-11-07", "18:00", "00:00"))
 
+    #Work records
     work_sql = """
         INSERT INTO WorkRecord
         (EmployeeID, ShiftID, ActualStartTime,
          ActualEndTime, HoursWorked, WorkStatus)
         VALUES (?, ?, ?, ?, ?, ?)
     """
+
     #Monday
     cursor.execute(work_sql, (1, 1, "2026-11-02 00:00:00", "2026-11-02 06:00:00", 6.0, "Completed"))
     cursor.execute(work_sql, (2, 2, "2026-11-02 06:00:00", "2026-11-02 12:00:00", 6.0, "Completed"))
@@ -103,13 +115,13 @@ def seed_database():
     cursor.execute(work_sql, (3, 7, "2026-11-03 12:00:00", "2026-11-03 18:00:00", 6.0, "Completed"))
     cursor.execute(work_sql, (4, 8, "2026-11-03 18:00:00", "2026-11-04 00:00:00", 6.0, "Completed"))
 
-    #wednesday
+    #Wednesday
     cursor.execute(work_sql, (1, 9, "2026-11-04 00:00:00", "2026-11-04 06:00:00", 6.0, "Completed"))
     cursor.execute(work_sql, (2, 10, "2026-11-04 06:00:00", "2026-11-04 12:00:00", 6.0, "Completed"))
     cursor.execute(work_sql, (3, 11, "2026-11-04 12:00:00", "2026-11-04 18:00:00", 6.0, "Completed"))
     cursor.execute(work_sql, (4, 12, "2026-11-04 18:00:00", "2026-11-05 00:00:00", 6.0, "Completed"))
 
-    #thurdsay
+    #Thursday
     cursor.execute(work_sql, (1, 13, "2026-11-05 00:00:00", "2026-11-05 06:00:00", 6.0, "Completed"))
     cursor.execute(work_sql, (2, 14, "2026-11-05 06:00:00", "2026-11-05 12:00:00", 6.0, "Completed"))
     cursor.execute(work_sql, (3, 15, "2026-11-05 12:00:00", "2026-11-05 18:00:00", 6.0, "Completed"))
@@ -127,6 +139,7 @@ def seed_database():
     cursor.execute(work_sql, (3, 23, "2026-11-07 12:00:00", "2026-11-07 18:00:00", 6.0, "Completed"))
     cursor.execute(work_sql, (4, 24, "2026-11-07 18:00:00", "2026-11-08 00:00:00", 6.0, "Completed"))
 
+    #Report records
     report_sql = """
         INSERT INTO Reports
         (ReportID, ReportName, ReportType,
@@ -135,9 +148,10 @@ def seed_database():
          ReportExportTime, EmployeeID)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """
+
     cursor.execute(
         report_sql,
-        (1, "Amanda's Weekly Hours", "Hours Worked",
+        (1, "Weekly Hours Report", "Hours Worked",
          "Weekly", "2026-11-02", "2026-11-07",
          '["EmployeeID", "ShiftDate", "HoursWorked"]',
          "2026-11-08 09:00:00",
@@ -146,30 +160,31 @@ def seed_database():
 
     cursor.execute(
         report_sql,
-        (2, "Benjamin's Weekly Hours", "Hours Worked",
+        (2, "Weekly Shift Report", "Shift Records",
          "Weekly", "2026-11-02", "2026-11-07",
-         '["EmployeeID", "ShiftDate", "HoursWorked"]',
+         '["EmployeeID", "ShiftDate", "ShiftStartTime", "ShiftEndTime"]',
          "2026-11-08 09:10:00",
-         None, 2)
+         None, 1)
     )
 
     cursor.execute(
         report_sql,
-        (3, "Chloe's Weekly Hours", "Hours Worked",
+        (3, "Weekly Work Status Report", "Work Status",
          "Weekly", "2026-11-02", "2026-11-07",
-         '["EmployeeID", "ShiftDate", "HoursWorked"]',
+         '["EmployeeID", "ShiftDate", "WorkStatus"]',
          "2026-11-08 09:20:00",
-         "2026-11-08 09:25:00", 3)
+         "2026-11-08 09:25:00", 1)
     )
 
     cursor.execute(
         report_sql,
-        (4, "Daniel's Weekly Hours", "Hours Worked",
-         "Weekly", "2026-11-02", "2026-11-07",
+        (4, "Monthly Hours Report", "Hours Worked",
+         "Monthly", "2026-11-01", "2026-11-30",
          '["EmployeeID", "ShiftDate", "HoursWorked"]',
-         "2026-11-08 09:30:00",
-         None, 4)
+         "2026-11-30 09:30:00",
+         None, 1)
     )
+
     connection.commit()
     connection.close()
     print("Sample data inserted successfully.")

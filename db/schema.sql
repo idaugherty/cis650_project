@@ -4,7 +4,13 @@ CREATE TABLE IF NOT EXISTS Employee (
     EmployeeLastName TEXT NOT NULL,
     EmployeeDateOfBirth TEXT, --YYYY-MM-DD
     EmployeeAddress TEXT,
-    EmployeeHireDate TEXT NOT NULL --YYYY-MM-DD
+    EmployeeHireDate TEXT NOT NULL, --YYYY-MM-DD
+    UserRole TEXT NOT NULL DEFAULT 'Employee',
+    CanViewEmployees INTEGER NOT NULL DEFAULT 0,
+    CanExportReports INTEGER NOT NULL DEFAULT 0
+    CHECK (UserRole IN ('Employee', 'HRAdmin')),
+    CHECK (CanViewEmployees IN (0, 1)),
+    CHECK (CanExportReports IN (0, 1))
 );
 
 CREATE TABLE IF NOT EXISTS Shift (
@@ -36,8 +42,9 @@ CREATE TABLE IF NOT EXISTS Reports (
     ReportStartDate TEXT NOT NULL, --YYYY-MM-DD
     ReportEndDate TEXT NOT NULL, --YYYY-MM-DD
     ReportSelectedFields TEXT,
-    ReportGeneratedTime TEXT NOT NULL, --HH:MM
-    ReportExportTime TEXT, --HH:MM
+    ReportGeneratedTime TEXT NOT NULL, --YYYY-MM-DD HH:MM:SS
+    ReportExportTime TEXT, --YYYY-MM-DD HH:MM:SS
     EmployeeID INTEGER NOT NULL,
-    FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID)
+    FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID),
+    CHECK (ReportEndDate >= ReportStartDate)
 );
