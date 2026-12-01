@@ -1,7 +1,7 @@
-from db import get_connection, initialize_db
+from .db import get_connection, init_db
 
 def seed_database():
-    initialize_db()
+    init_db()
     connection = get_connection()
     cursor = connection.cursor()
 
