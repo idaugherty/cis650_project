@@ -2,9 +2,9 @@ CREATE TABLE IF NOT EXISTS Employee (
     EmployeeID INTEGER PRIMARY KEY AUTOINCREMENT,
     EmployeeFirstName TEXT NOT NULL,
     EmployeeLastName TEXT NOT NULL,
-    EmployeeDateOfBirth TEXT, --YYYY-MM-DD
+    EmployeeDateOfBirth DATE, --YYYY-MM-DD
     EmployeeAddress TEXT,
-    EmployeeHireDate TEXT NOT NULL, --YYYY-MM-DD
+    EmployeeHireDate DATE NOT NULL, --YYYY-MM-DD
     UserRole TEXT NOT NULL DEFAULT 'Employee',
     CanViewEmployees INTEGER NOT NULL DEFAULT 0,
     CanExportReports INTEGER NOT NULL DEFAULT 0
@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS Employee (
 CREATE TABLE IF NOT EXISTS Shift (
     ShiftID INTEGER PRIMARY KEY AUTOINCREMENT,
     ShiftDay TEXT NOT NULL,
-    ShiftDate TEXT NOT NULL, --YYYY-MM-DD
+    ShiftDate DATE NOT NULL, --YYYY-MM-DD
     ShiftStartTime TEXT NOT NULL, --HH:MM
     ShiftEndTime TEXT NOT NULL
 );
@@ -39,8 +39,8 @@ CREATE TABLE IF NOT EXISTS Reports (
     ReportName TEXT NOT NULL,
     ReportType TEXT NOT NULL,
     ReportPeriod TEXT NOT NULL,
-    ReportStartDate TEXT NOT NULL, --YYYY-MM-DD
-    ReportEndDate TEXT NOT NULL, --YYYY-MM-DD
+    ReportStartDate DATE NOT NULL, --YYYY-MM-DD
+    ReportEndDate DATE NOT NULL, --YYYY-MM-DD
     ReportSelectedFields TEXT,
     ReportGeneratedTime TEXT NOT NULL, --YYYY-MM-DD HH:MM:SS
     ReportExportTime TEXT, --YYYY-MM-DD HH:MM:SS
