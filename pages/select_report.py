@@ -1,7 +1,6 @@
 from functools import partial
 
 import streamlit as st
-import repository
 import services
 
 st.subheader("Select Report")
@@ -17,7 +16,7 @@ if not report_id:
     st.error("Report ID is required.")
     st.stop()
 
-report_information = repository.get_report(report_id)
+report_information = services.get_report(report_id)
 if report_information is None:
     st.warning("Report with the Report ID entered does not exist.")
     st.stop()

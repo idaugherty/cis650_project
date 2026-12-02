@@ -1,5 +1,5 @@
 import streamlit as st
-import repository 
+import services
 
 st.subheader("Select Employee")
 with st.form("select_employee_form"):
@@ -7,7 +7,7 @@ with st.form("select_employee_form"):
     submitted = st.form_submit_button("Search")
 if submitted:
     if employee_id:
-        employee_information = repository.get_employee(employee_id)
+        employee_information = services.get_employee(employee_id)
 
         if employee_information:
             st.success(f"Employee found.")

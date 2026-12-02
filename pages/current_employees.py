@@ -1,8 +1,8 @@
 import streamlit as st
-import repository
+import services
 
 
 st.title("HR System - Employees")
-employee_dataframe = repository.get_all_employees()
+employees = services.list_employees()
 st.subheader("Current Employees")
-st.dataframe(employee_dataframe)
+st.dataframe([dict(employee) for employee in employees])

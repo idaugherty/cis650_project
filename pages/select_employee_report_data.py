@@ -1,6 +1,6 @@
 import pandas as pd
 import streamlit as st
-import repository
+import services
 
 
 st.subheader("Select Employee Report Data")
@@ -18,7 +18,7 @@ with st.form("select_employee_report_data_form"):
     submitted = st.form_submit_button("Search")
 if submitted:
     if start_date and end_date:
-        report_data = repository.get_report_data(start_date, end_date)
+        report_data = services.get_report_data(start_date, end_date)
 
         if report_data:
             st.success(f"Report Data found.")

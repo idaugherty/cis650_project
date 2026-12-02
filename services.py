@@ -1,18 +1,73 @@
-#fncs for validating data before they are sent to repo fncs
-#NO SQL statements
-#link repo fncs to UI and rest of app
-import repository
-import json
+"""Connect frontend operations to the repository."""
+
 import csv
 import io
-
+import json
 from datetime import datetime
-from config import ROLES, REPORT_TYPES, REPORT_PERIODS, REPORT_FIELDS
+
+import repository
+from config import REPORT_FIELDS, REPORT_PERIODS, REPORT_TYPES
+
+
+def get_employee(employee_id):
+    return repository.get_employee(employee_id)
+
+
+def list_employees():
+    return repository.get_all_employees()
+
+
+def update_employee_permissions(employee_id, can_view, can_export):
+    if isinstance(can_view, str):
+        can_view = can_view.strip()
+    if isinstance(can_export, str):
+        can_export = can_export.strip()
+
+    if can_view not in (0, 1, "0", "1") or can_export not in (0, 1, "0", "1"):
+        raise ValueError("Permissions must be either 0 or 1.")
+
+    return repository.update_permissions(employee_id, int(can_view), int(can_export))
+
+
+def get_report_data(start_date, end_date):
+    return repository.get_report_data(start_date, end_date)
+
+
+def get_total_hours(start_date, end_date):
+    return repository.get_total_hours(start_date, end_date)
+
+
+def get_report(report_id):
+    return repository.get_report(report_id)
+
+
+def list_reports():
+    return repository.get_all_reports()
+
+
+def create_report(report_name, report_type, report_period, start_date, end_date,
+                  selected_fields, generated_time, employee_id):
+    return repository.create_report(
+        report_name, report_type, report_period, start_date, end_date,
+        json.dumps(selected_fields), generated_time, employee_id
+    )
+
+
+def update_report(report_id, report_name, report_type, report_period, start_date,
+                  end_date, selected_fields, generated_time):
+    return repository.update_report(
+        report_id, report_name, report_type, report_period, start_date, end_date,
+        json.dumps(selected_fields), generated_time
+    )
+
+
+def delete_report(report_id):
+    return repository.delete_report(report_id)
 
 
 #Identify the user's role
 def identify_user_role(employee_id):
-    employee = repository.get_employee(employee_id)
+    employee = get_employee(employee_id)
 
     if employee is None:
         raise ValueError("Employee does not exist.")
@@ -34,7 +89,7 @@ def check_admin_role(employee_id):
 def check_view_permission(employee_id):
     check_admin_role(employee_id)
 
-    employee = repository.get_employee(employee_id)
+    employee = get_employee(employee_id)
 
     if employee["CanViewEmployees"] != 1:
         raise PermissionError(
@@ -46,7 +101,7 @@ def check_view_permission(employee_id):
 
 #Check permission to export reports
 def check_export_permission(employee_id):
-    employee = repository.get_employee(employee_id)
+    employee = get_employee(employee_id)
 
     if employee is None or employee["CanExportReports"] != 1:
         raise PermissionError(
@@ -60,23 +115,19 @@ def check_export_permission(employee_id):
 def get_employees(employee_id):
     check_view_permission(employee_id)
 
-    employees = repository.get_all_employees()
-
-    return employees
+    return list_employees()
 
 #Retrieve employees for permission management
 def get_permission_employees(admin_id):
     check_admin_role(admin_id)
 
-    employees = repository.get_all_employees()
-
-    return employees
+    return list_employees()
 
 #Assign permissions to an employee
 def assign_permissions(admin_id, employee_id, can_view, can_export):
     check_admin_role(admin_id)
 
-    employee = repository.get_employee(employee_id)
+    employee = get_employee(employee_id)
 
     if employee is None:
         raise ValueError("Employee does not exist.")
@@ -89,11 +140,7 @@ def assign_permissions(admin_id, employee_id, can_view, can_export):
             "Viewing permission is required for exporting reports."
         )
 
-    updated = repository.update_permissions(
-        employee_id, can_view, can_export
-    )
-
-    return updated
+    return update_employee_permissions(employee_id, can_view, can_export)
 
 
 #Validate report information
@@ -167,13 +214,13 @@ def select_report_data(report_type, start_date, end_date,
                        selected_fields):
 
     if report_type == "Employee Information":
-        records = repository.get_all_employees()
+        records = list_employees()
 
     elif "TotalHoursWorked" in selected_fields:
-        records = repository.get_total_hours(start_date, end_date)
+        records = get_total_hours(start_date, end_date)
 
     else:
-        records = repository.get_report_data(start_date, end_date)
+        records = get_report_data(start_date, end_date)
 
     report_data = []
 
@@ -209,13 +256,10 @@ def generate_report(employee_id, report_name, report_type,
     #Record generation date and time
     generated_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-    #Convert selected fields to JSON
-    fields_json = json.dumps(selected_fields)
-
     #Save report to database
-    report_id = repository.create_report(
+    report_id = create_report(
         report_name.strip(), report_type, report_period,
-        str(start_date), str(end_date), fields_json,
+        str(start_date), str(end_date), selected_fields,
         generated_time, employee_id
     )
 
@@ -226,16 +270,14 @@ def generate_report(employee_id, report_name, report_type,
 def get_saved_reports(employee_id):
     check_view_permission(employee_id)
 
-    reports = repository.get_all_reports()
-
-    return reports
+    return list_reports()
 
 
 #Review an existing report
 def review_report(employee_id, report_id):
     check_view_permission(employee_id)
 
-    report = repository.get_report(report_id)
+    report = get_report(report_id)
 
     if report is None:
         raise ValueError("Report does not exist.")
@@ -270,7 +312,7 @@ def edit_report(employee_id, report_id, report_name,
 
     check_view_permission(employee_id)
 
-    report = repository.get_report(report_id)
+    report = get_report(report_id)
 
     if report is None:
         raise ValueError("Report does not exist.")
@@ -289,12 +331,10 @@ def edit_report(employee_id, report_id, report_name,
     #Record the new generation time
     generated_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-    fields_json = json.dumps(selected_fields)
-
-    updated = repository.update_report(
+    updated = update_report(
         report_id, report_name.strip(), report_type,
         report_period, str(start_date), str(end_date),
-        fields_json, generated_time
+        selected_fields, generated_time
     )
 
     if not updated:
@@ -307,7 +347,7 @@ def edit_report(employee_id, report_id, report_name,
 def export_report(employee_id, report_id):
     check_export_permission(employee_id)
 
-    report = repository.get_report(report_id)
+    report = get_report(report_id)
     if report is None:
         raise ValueError("Report does not exist.")
 
@@ -344,7 +384,7 @@ def export_report(employee_id, report_id):
 def record_export_time(employee_id, report_id, export_time=None):
     check_export_permission(employee_id)
 
-    report = repository.get_report(report_id)
+    report = get_report(report_id)
 
     if report is None:
         raise ValueError("Report does not exist.")
@@ -366,11 +406,9 @@ def record_export_time(employee_id, report_id, export_time=None):
 def remove_report(employee_id, report_id):
     check_view_permission(employee_id)
 
-    report = repository.get_report(report_id)
+    report = get_report(report_id)
 
     if report is None:
         raise ValueError("Report does not exist.")
 
-    deleted = repository.delete_report(report_id)
-
-    return deleted
+    return delete_report(report_id)

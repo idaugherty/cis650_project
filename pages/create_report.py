@@ -1,6 +1,5 @@
 import streamlit as st
-import repository
-import json
+import services
 
 st.subheader("New Report")
 with st.form("report_entry_form"):
@@ -65,13 +64,13 @@ if submitted:
         and employee_id
     ):
         try:
-            new_report_id = repository.create_report(
+            new_report_id = services.create_report(
                 report_name,
                 report_type,
                 report_period,
                 report_start_date,
                 report_end_date,
-                json.dumps(report_selected_fields),
+                report_selected_fields,
                 report_generated_time,
                 employee_id,
             )

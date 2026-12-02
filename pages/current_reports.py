@@ -1,8 +1,8 @@
 import streamlit as st
-import repository
+import services
 
 
 st.title("HR System - Reports")
-reports = repository.get_all_reports()
+reports = services.list_reports()
 st.subheader("Current Reports")
 st.table([dict(report) for report in reports], hide_index=True)

@@ -1,10 +1,9 @@
 import streamlit as st
-import repository
-import json
+import services
 
 st.subheader("Update Report")
 with st.form("report_update_form"):
-    report_id =  st.text_input("Report ID")
+    report_id = st.text_input("Report ID")
     report_name = st.text_input("Report Name")
     report_type = st.selectbox(
         "Select a Report Type",
@@ -56,7 +55,8 @@ with st.form("report_update_form"):
     submitted = st.form_submit_button("Submit and Save Report")
 if submitted:
     if (
-        report_name
+        report_id
+        and report_name
         and report_type
         and report_period
         and report_start_date
@@ -65,16 +65,19 @@ if submitted:
         and report_generated_time
         and employee_id
     ):
-        updated_report_id = repository.update_report(
+        updated = services.update_report(
             report_id,
             report_name,
             report_type,
             report_period,
             report_start_date,
             report_end_date,
-            json.dumps(report_selected_fields),
+            report_selected_fields,
             report_generated_time,
         )
-        st.success(f"Report record updated: {updated_report_id}")
+        if updated:
+            st.success(f"Report record updated. Report ID: {report_id}")
+        else:
+            st.error("Report does not exist.")
     else:
         st.error("All fields are required.")
