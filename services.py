@@ -46,13 +46,11 @@ def check_view_permission(employee_id):
 
 #Check permission to export reports
 def check_export_permission(employee_id):
-    check_view_permission(employee_id)
-
     employee = repository.get_employee(employee_id)
 
-    if employee["CanExportReports"] != 1:
+    if employee is None or employee["CanExportReports"] != 1:
         raise PermissionError(
-            "You do not have permission to export reports."
+            "This employee ID does not have permission to create or export reports."
         )
 
     return True
@@ -195,7 +193,7 @@ def generate_report(employee_id, report_name, report_type,
                     report_period, start_date, end_date,
                     selected_fields):
 
-    check_view_permission(employee_id)
+    check_export_permission(employee_id)
 
     validate_report(
         report_name, report_type, report_period,
@@ -309,9 +307,20 @@ def edit_report(employee_id, report_id, report_name,
 def export_report(employee_id, report_id):
     check_export_permission(employee_id)
 
-    report, report_data = review_report(employee_id, report_id)
+    report = repository.get_report(report_id)
+    if report is None:
+        raise ValueError("Report does not exist.")
 
-    selected_fields = json.loads(report["ReportSelectedFields"])
+    selected_fields = json.loads(report["ReportSelectedFields"] or "[]")
+    if not selected_fields:
+        raise ValueError("This report has no selected fields to export.")
+
+    report_data = select_report_data(
+        report["ReportType"],
+        report["ReportStartDate"],
+        report["ReportEndDate"],
+        selected_fields
+    )
 
     #Create CSV data
     output = io.StringIO()
@@ -332,7 +341,7 @@ def export_report(employee_id, report_id):
 
 
 #Record report export date and time
-def record_export_time(employee_id, report_id):
+def record_export_time(employee_id, report_id, export_time=None):
     check_export_permission(employee_id)
 
     report = repository.get_report(report_id)
@@ -340,10 +349,11 @@ def record_export_time(employee_id, report_id):
     if report is None:
         raise ValueError("Report does not exist.")
 
-    export_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    if export_time is None:
+        export_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     updated = repository.update_export_time(
-        report_id, export_time
+        report_id, export_time, employee_id
     )
 
     if not updated:

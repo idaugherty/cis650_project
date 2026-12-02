@@ -1,5 +1,5 @@
 import streamlit as st
-import repository
+import services
 
 st.subheader("Update Report Export Time")
 with st.form("update_report_export_time"):
@@ -9,10 +9,15 @@ with st.form("update_report_export_time"):
         key="export_time",
     )
     report_id = st.text_input("Report ID")
+    employee_id = st.text_input("Employee ID")
     submitted = st.form_submit_button("Submit and Save Export Time")
 if submitted:
-    if export_time and report_id:
-        export_time_bool = repository.update_export_time(report_id, export_time)
-        st.success(f"Report Export Time record updated: {export_time_bool}")
+    if export_time and report_id and employee_id:
+        try:
+            services.record_export_time(employee_id, report_id, export_time)
+        except (PermissionError, ValueError) as error:
+            st.error(str(error))
+        else:
+            st.success("Report export time updated.")
     else:
         st.error("All fields are required.")

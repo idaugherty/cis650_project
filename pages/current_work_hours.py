@@ -1,3 +1,4 @@
+import pandas as pd
 import streamlit as st
 import repository
 
@@ -21,15 +22,15 @@ if submitted:
 
         if report_data:
             st.success(f"Total Hours found.")
-            st.dataframe(
-               [dict(row) for row in report_data],
-                column_config={
+            report_table = pd.DataFrame([dict(row) for row in report_data]).rename(
+                columns={
                     "EmployeeID": "Employee ID",
                     "EmployeeFirstName": "Employee First Name",
                     "EmployeeLastName": "Employee Last Name",
                     "TotalHoursWorked": "Total Hours Worked",
                 }
             )
+            st.table(report_table, hide_index=True)
         else:
             st.warning("Total Hours with the Start Date and End Date entered does not exist.")
     else:

@@ -3,6 +3,6 @@ import repository
 
 
 st.title("HR System - Reports")
-report_dataframe = repository.get_all_reports()
+reports = repository.get_all_reports()
 st.subheader("Current Reports")
-st.dataframe(report_dataframe)
+st.table([dict(report) for report in reports], hide_index=True)

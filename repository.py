@@ -117,11 +117,16 @@ def create_report(report_name, report_type, report_period,
         ReportStartDate, ReportEndDate,
         ReportSelectedFields, ReportGeneratedTime,
         ReportExportTime, EmployeeID)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        SELECT ?, ?, ?, ?, ?, ?, ?, NULL, EmployeeID
+        FROM Employee
+        WHERE EmployeeID = ? AND CanExportReports = 1""",
         (report_name, report_type, report_period,
          start_date, end_date, selected_fields,
-         generated_time, None, employee_id)
+         generated_time, employee_id)
     )
+    if cursor.rowcount == 0:
+        connection.close()
+        raise PermissionError("This employee ID does not have permission to create reports.")
     report_id = cursor.lastrowid
     connection.commit()
     connection.close()
@@ -185,14 +190,18 @@ def update_report(report_id, report_name, report_type,
     return updated > 0
 
 #Record report export time
-def update_export_time(report_id, export_time):
+def update_export_time(report_id, export_time, employee_id):
     connection = get_connection()
     cursor = connection.cursor()
     cursor.execute(
         """UPDATE Reports
         SET ReportExportTime = ?
-        WHERE ReportID = ?""",
-        (export_time, report_id)
+        WHERE ReportID = ?
+            AND EXISTS (
+                SELECT 1 FROM Employee
+                WHERE EmployeeID = ? AND CanExportReports = 1
+            )""",
+        (export_time, report_id, employee_id)
     )
     updated = cursor.rowcount
     connection.commit()

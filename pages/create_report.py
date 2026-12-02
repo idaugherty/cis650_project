@@ -64,16 +64,20 @@ if submitted:
         and report_generated_time
         and employee_id
     ):
-        new_report_id = repository.create_report(
-            report_name,
-            report_type,
-            report_period,
-            report_start_date,
-            report_end_date,
-            json.dumps(report_selected_fields),
-            report_generated_time,
-            employee_id,
-        )
-        st.success(f"Report record created.  Report ID: {new_report_id}")
+        try:
+            new_report_id = repository.create_report(
+                report_name,
+                report_type,
+                report_period,
+                report_start_date,
+                report_end_date,
+                json.dumps(report_selected_fields),
+                report_generated_time,
+                employee_id,
+            )
+        except PermissionError as error:
+            st.error(str(error))
+        else:
+            st.success(f"Report record created.  Report ID: {new_report_id}")
     else:
         st.error("All fields are required.")

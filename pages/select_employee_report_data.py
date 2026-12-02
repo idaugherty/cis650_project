@@ -1,3 +1,4 @@
+import pandas as pd
 import streamlit as st
 import repository
 
@@ -21,9 +22,8 @@ if submitted:
 
         if report_data:
             st.success(f"Report Data found.")
-            st.dataframe(
-               [dict(row) for row in report_data],
-                column_config={
+            report_table = pd.DataFrame([dict(row) for row in report_data]).rename(
+                columns={
                     "EmployeeID": "Employee ID",
                     "EmployeeFirstName": "Employee First Name",
                     "EmployeeLastName": "Employee Last Name",
@@ -39,6 +39,7 @@ if submitted:
                     "WorkStatus": "Work Status",
                 }
             )
+            st.table(report_table, hide_index=True)
         else:
             st.warning("Report Data with the Start Date and End Date entered does not exist.")
     else:
