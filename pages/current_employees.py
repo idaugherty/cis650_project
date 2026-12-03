@@ -2,8 +2,8 @@ import streamlit as st
 import services
 
 st.title("HR System - Employees")
-st.subheader("New Report")
-with st.form("report_entry_form"):
+st.subheader("Check Employee Permissions")
+with st.form("employee_permissions_form"):
     employee_id = st.text_input("Employee ID")
     submitted = st.form_submit_button("Submitted")
     if submitted:
