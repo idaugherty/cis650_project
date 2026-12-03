@@ -1,12 +1,14 @@
 import streamlit as st
 import services
+from config import REPORT_FIELDS, REPORT_PERIODS, REPORT_TYPES
+from datetime import date
 
 st.subheader("New Report")
 with st.form("report_entry_form"):
     report_name = st.text_input("Report Name")
     report_type = st.selectbox(
         "Select a Report Type",
-        options=["Hours Worked", "Shift Records", "Work Status"],
+        options=REPORT_TYPES,
         index=None,
         placeholder="Choose option or Type",
         accept_new_options=True,
@@ -17,39 +19,34 @@ with st.form("report_entry_form"):
 
     report_period = st.selectbox(
         "Select a Report Period",
-        options=["Weekly", "Monthly", "Daily"],
+        options=REPORT_PERIODS,
         index=None,
         placeholder="Choose option",
         accept_new_options=False,
-        key= "report_period",
+        key="report_period",
     )
 
     # 'choice' is saved directly as a string (or None if empty)
     if report_period:
         st.write("Saved text:", report_period)
     # report_period = st.text_input("Report Period")
-    report_start_date = st.text_input(
-        "Report Start Date (YYYY-MM-DD)",
-        placeholder="2026-11-01",
+    report_start_date = st.date_input(
+        "Select a start date",
+        value=date(2026, 12, 3),
         key="report_start_date",
     )
-    report_end_date = st.text_input(
-        "Report End Date (YYYY-MM-DD)",
-        placeholder="2026-11-01",
+    report_end_date = st.date_input(
+        "Select an end date",
+        value=date(2026, 12, 30),
         key="report_end_date",
     )
     # report_selected_fields = st.text_input("Report Selected Fields")
     report_selected_fields = st.multiselect(
         "Select items",
-        ["EmployeeID", "ShiftDate", "HoursWorked", "ShiftStartTime", "ShiftEndTime"],
+        REPORT_FIELDS,
         default=["EmployeeID"],
     )
 
-    report_generated_time = st.text_input(
-        "Report Generation Time (YYYY-MM-DD HH:MM:SS)",
-        placeholder="2026-11-01 00:00:00",
-        key="report_generated_time",
-    )
     employee_id = st.text_input("Employee ID")
     submitted = st.form_submit_button("Submit and Save Report")
 if submitted:
@@ -60,23 +57,21 @@ if submitted:
         and report_start_date
         and report_end_date
         and report_selected_fields
-        and report_generated_time
         and employee_id
     ):
         try:
-            new_report_id = services.create_report(
+            new_report = services.generate_report(
+                employee_id,
                 report_name,
                 report_type,
                 report_period,
                 report_start_date,
                 report_end_date,
-                report_selected_fields,
-                report_generated_time,
-                employee_id,
+                report_selected_fields
             )
         except PermissionError as error:
             st.error(str(error))
         else:
-            st.success(f"Report record created.  Report ID: {new_report_id}")
+            st.success(f"Report record created.  Report: {new_report}")
     else:
         st.error("All fields are required.")
