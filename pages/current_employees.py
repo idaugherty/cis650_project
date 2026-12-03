@@ -11,7 +11,20 @@ with st.form("employee_permissions_form"):
             try:
                 employees = services.get_employees(employee_id)
                 st.subheader("Current Employees")
-                st.dataframe([dict(employee) for employee in employees])
+                st.dataframe(
+                    [dict(employee) for employee in employees],
+                    column_config={
+                        "EmployeeID": "Employee ID",
+                        "EmployeeFirstName": "Employee First Name",
+                        "EmployeeLastName": "Employee Last Name",
+                        "EmployeeDateOfBirth": "Employee Date of Birth",
+                        "EmployeeAddress": "Employee Address",
+                        "EmployeeHireDate": "Employee Hire Date",
+                        "UserRole": "User Role",
+                        "CanViewEmployees": "Can View Employees",
+                        "CanExportReports": "Can Export Reports",
+                    },
+                )
             except PermissionError as error:
                 st.error(str(error))
 
