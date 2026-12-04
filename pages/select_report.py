@@ -1,5 +1,3 @@
-from functools import partial
-
 import streamlit as st
 import services
 
@@ -16,24 +14,21 @@ if not report_id:
     st.error("Report ID is required.")
     st.stop()
 
-report_information = services.get_report(report_id)
-if report_information is None:
-    st.warning("Report with the Report ID entered does not exist.")
-    st.stop()
+report_information, _ = services.review_report(employee_id, report_id)
 
 if submitted:
     st.success("Report found.")
-    st.table([dict(report_information)], hide_index=True)
+    st.table([dict(report_information)])
 
 if export_requested:
     try:
-        services.check_export_permission(employee_id)
+        csv_data = services.export_report(employee_id, report_id)
     except PermissionError as error:
         st.error(str(error))
     else:
         st.download_button(
             "Download CSV",
-            data=partial(services.export_report, employee_id, report_id),
+            data=csv_data,
             file_name=f"report-{report_information['ReportID']}.csv",
             mime="text/csv",
             on_click="ignore",
