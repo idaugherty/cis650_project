@@ -67,7 +67,7 @@ if submitted:
                 report_period,
                 report_start_date,
                 report_end_date,
-                report_selected_fields
+                report_selected_fields,
             )
         except PermissionError as error:
             st.error(str(error))
