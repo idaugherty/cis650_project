@@ -32,12 +32,12 @@ with st.form("report_entry_form"):
     # report_period = st.text_input("Report Period")
     report_start_date = st.date_input(
         "Select a start date",
-        value=date(2026, 12, 3),
+        value=date(2025, 11, 3),
         key="report_start_date",
     )
     report_end_date = st.date_input(
         "Select an end date",
-        value=date(2026, 12, 30),
+        value=date(2025, 11, 10),
         key="report_end_date",
     )
     # report_selected_fields = st.text_input("Report Selected Fields")
