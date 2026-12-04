@@ -16,6 +16,7 @@ pg = st.navigation([
     st.Page("pages/current_reports.py", title="Current Reports", icon="📄"),
     st.Page("pages/update_report.py", title="Update a Report", icon="📄"),
     st.Page("pages/update_report_export_time.py", title="Update a Report's Export Time", icon="🕰️"),
-    st.Page("pages/delete_report.py", title="Delete Report", icon="❌")])
+    st.Page("pages/delete_report.py", title="Delete Report", icon="❌"),
+    st.Page("pages/about.py", title="About", icon="ℹ️")])
 
 pg.run()
