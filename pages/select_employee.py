@@ -5,6 +5,9 @@ if "has_permission" not in st.session_state:
     st.session_state.has_permission = None
 
 with st.form("check_permissions_form"):
+    st.subheader(
+        "Enter your Employee ID to see if you have permission to select an employee."
+    )
     user_id = st.text_input("Your Employee ID")
     check_submitted = st.form_submit_button("Submit")
 
