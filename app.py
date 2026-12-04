@@ -10,7 +10,6 @@ pg = st.navigation([
     st.Page("pages/select_employee.py", title="Select Employee", icon="🧍"),
     st.Page("pages/current_employees.py", title="Current Employees", icon="🧑‍🤝‍🧑"),
     st.Page("pages/update_employee_permissions.py", title="Update Employee Permissions", icon="🧍"),
-    st.Page("pages/select_employee_report_data.py", title="Select Employee For Report Data", icon="🧍"),
     st.Page("pages/current_work_hours.py", title="Current Work Hours Per Emplyee", icon="🕰️"),
     st.Page("pages/create_report.py", title="Create a Report", icon="📄"),
     st.Page("pages/select_report.py", title="Select A Report", icon="📄"),

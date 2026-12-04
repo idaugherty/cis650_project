@@ -3,15 +3,16 @@ import services
 
 st.subheader("Update Employee Permissions")
 with st.form("employee_update_form"):
-    employee_id = st.text_input("EmployeeID")
-    can_view_employees = st.text_input("CanViewEmployees")
-    can_export_reports = st.text_input("CanExportReports")
+    admin_id =  st.text_input("Your Employee ID")
+    employee_id = st.text_input("Employee ID")
+    can_view_employees = st.number_input(label="CanViewEmployees", min_value= 0, max_value=1)
+    can_export_reports = st.number_input(label="CanExportReports", min_value= 0, max_value=1)
     submitted = st.form_submit_button("Submit and Save Employee Permissions")
 if submitted:
-    if employee_id and can_view_employees and can_export_reports:
+    if admin_id and employee_id and can_view_employees and can_export_reports:
         try:
-            updated = services.update_employee_permissions(
-                employee_id, can_view_employees, can_export_reports
+            updated = services.assign_permissions(
+                admin_id, employee_id, can_view_employees, can_export_reports
             )
         except ValueError as error:
             st.error(str(error))
