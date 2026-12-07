@@ -1,7 +1,12 @@
 import streamlit as st
 import services
-from config import REPORT_FIELDS, REPORT_PERIODS, REPORT_TYPES
-from datetime import date
+from config import (
+    DEFAULT_REPORT_END_DATE,
+    DEFAULT_REPORT_START_DATE,
+    REPORT_FIELDS,
+    REPORT_PERIODS,
+    REPORT_TYPES,
+)
 
 st.subheader("New Report")
 with st.form("report_entry_form"):
@@ -10,68 +15,57 @@ with st.form("report_entry_form"):
         "Select a Report Type",
         options=REPORT_TYPES,
         index=None,
-        placeholder="Choose option or Type",
-        accept_new_options=True,
+        placeholder="Choose a report type",
         key="report_type",
     )
-    if report_type:
-        st.write("Saved text:", report_type)
 
     report_period = st.selectbox(
         "Select a Report Period",
         options=REPORT_PERIODS,
         index=None,
-        placeholder="Choose option",
-        accept_new_options=False,
+        placeholder="Choose a report period",
         key="report_period",
     )
 
-    # 'choice' is saved directly as a string (or None if empty)
-    if report_period:
-        st.write("Saved text:", report_period)
-    # report_period = st.text_input("Report Period")
     report_start_date = st.date_input(
         "Select a start date",
-        value=date(2025, 11, 3),
+        value=DEFAULT_REPORT_START_DATE,
         key="report_start_date",
     )
     report_end_date = st.date_input(
         "Select an end date",
-        value=date(2025, 11, 10),
+        value=DEFAULT_REPORT_END_DATE,
         key="report_end_date",
     )
-    # report_selected_fields = st.text_input("Report Selected Fields")
     report_selected_fields = st.multiselect(
-        "Select items",
+        "Select report fields",
         REPORT_FIELDS,
         default=["EmployeeID"],
     )
 
     employee_id = st.text_input("Employee ID")
     submitted = st.form_submit_button("Submit and Save Report")
-if submitted:
-    if (
-        report_name
-        and report_type
-        and report_period
-        and report_start_date
-        and report_end_date
-        and report_selected_fields
-        and employee_id
-    ):
-        try:
-            new_report = services.generate_report(
-                employee_id,
-                report_name,
-                report_type,
-                report_period,
-                report_start_date,
-                report_end_date,
-                report_selected_fields,
-            )
-        except PermissionError as error:
-            st.error(str(error))
-        else:
-            st.success(f"Report record created.  Report: {new_report}")
+if not submitted:
+    st.stop()
+if not employee_id.strip():
+    st.error("Employee ID is required.")
+    st.stop()
+
+try:
+    report_id, report_data = services.generate_report(
+        employee_id.strip(),
+        report_name,
+        report_type,
+        report_period,
+        report_start_date,
+        report_end_date,
+        report_selected_fields,
+    )
+except (PermissionError, ValueError) as error:
+    st.error(str(error))
+else:
+    st.success(f"Report {report_id} was created.")
+    if report_data:
+        st.dataframe(report_data, hide_index=True)
     else:
-        st.error("All fields are required.")
+        st.info("No records match the report criteria.")

@@ -1,8 +1,13 @@
+from datetime import date
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "db" / "human_resource.db"
 SCHEMA_PATH = BASE_DIR / "db" / "schema.sql"
+
+# The week covered by the sample shift data.
+DEFAULT_REPORT_START_DATE = date(2026, 11, 2)
+DEFAULT_REPORT_END_DATE = date(2026, 11, 7)
 
 ROLES = [
     "Employee",

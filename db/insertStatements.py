@@ -1,10 +1,33 @@
-from .db import get_connection, init_db
+import sys
+from contextlib import closing
+from pathlib import Path
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from db.db import get_connection, init_db
+
 
 def seed_database():
     init_db()
-    connection = get_connection()
-    cursor = connection.cursor()
+    with closing(get_connection()) as connection, connection:
+        connection.execute("BEGIN IMMEDIATE")
+        cursor = connection.cursor()
+        has_data = cursor.execute(
+            """SELECT EXISTS (SELECT 1 FROM Employee)
+                   OR EXISTS (SELECT 1 FROM Shift)
+                   OR EXISTS (SELECT 1 FROM WorkRecord)
+                   OR EXISTS (SELECT 1 FROM Reports)"""
+        ).fetchone()[0]
+        if has_data:
+            print("Sample data skipped because the database already contains records.")
+            return
 
+        _insert_sample_data(cursor)
+    print("Sample data inserted successfully.")
+
+
+def _insert_sample_data(cursor):
     cursor.execute(
         """INSERT INTO Employee
         (EmployeeID, EmployeeFirstName, EmployeeLastName,
@@ -184,10 +207,6 @@ def seed_database():
          "2026-11-30 09:30:00",
          None, 1)
     )
-
-    connection.commit()
-    connection.close()
-    print("Sample data inserted successfully.")
 
 
 if __name__ == "__main__":

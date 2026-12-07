@@ -13,12 +13,15 @@ with st.form("employee_update_form"):
     )
     submitted = st.form_submit_button("Submit and Save Employee Permissions")
 if submitted:
-    if admin_id and employee_id and can_view_employees and can_export_reports:
+    if admin_id.strip() and employee_id.strip():
         try:
             updated = services.assign_permissions(
-                admin_id, employee_id, can_view_employees, can_export_reports
+                admin_id.strip(),
+                employee_id.strip(),
+                can_view_employees,
+                can_export_reports,
             )
-        except ValueError as error:
+        except (PermissionError, ValueError) as error:
             st.error(str(error))
         else:
             if updated:
@@ -28,4 +31,4 @@ if submitted:
             else:
                 st.error("Employee does not exist.")
     else:
-        st.error("All fields are required.")
+        st.error("Both employee IDs are required.")

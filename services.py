@@ -3,7 +3,7 @@
 import csv
 import io
 import json
-from datetime import datetime
+from datetime import date, datetime
 
 import repository
 from config import REPORT_FIELDS, REPORT_PERIODS, REPORT_TYPES
@@ -30,10 +30,12 @@ def update_employee_permissions(employee_id, can_view, can_export):
 
 
 def get_report_data(start_date, end_date):
+    start_date, end_date = _validate_date_range(start_date, end_date)
     return repository.get_report_data(start_date, end_date)
 
 
 def get_total_hours(start_date, end_date):
+    start_date, end_date = _validate_date_range(start_date, end_date)
     return repository.get_total_hours(start_date, end_date)
 
 
@@ -143,6 +145,21 @@ def assign_permissions(admin_id, employee_id, can_view, can_export):
     return update_employee_permissions(employee_id, can_view, can_export)
 
 
+def _validate_date_range(start_date, end_date):
+    start_date, end_date = str(start_date), str(end_date)
+    try:
+        start = date.fromisoformat(start_date)
+        end = date.fromisoformat(end_date)
+    except ValueError as error:
+        raise ValueError("Dates must use the YYYY-MM-DD format.") from error
+
+    if start.isoformat() != start_date or end.isoformat() != end_date:
+        raise ValueError("Dates must use the YYYY-MM-DD format.")
+    if end < start:
+        raise ValueError("End date cannot be before start date.")
+    return start_date, end_date
+
+
 #Validate report information
 def validate_report(report_name, report_type, report_period,
                     start_date, end_date, selected_fields):
@@ -156,18 +173,12 @@ def validate_report(report_name, report_type, report_period,
     if report_period not in REPORT_PERIODS:
         raise ValueError("Invalid report period.")
 
-    try:
-        start = datetime.strptime(str(start_date), "%Y-%m-%d")
-        end = datetime.strptime(str(end_date), "%Y-%m-%d")
-
-    except ValueError:
-        raise ValueError("Dates must use the YYYY-MM-DD format.")
-
-    if end < start:
-        raise ValueError("End date cannot be before start date.")
+    _validate_date_range(start_date, end_date)
 
     if not selected_fields:
         raise ValueError("Select at least one report field.")
+    if not isinstance(selected_fields, (list, tuple)):
+        raise ValueError("Report fields must be a list of field names.")
 
     for field in selected_fields:
         if field not in REPORT_FIELDS:
@@ -273,17 +284,11 @@ def get_saved_reports(employee_id):
     return list_reports()
 
 
-#Review an existing report
-def review_report(employee_id, report_id):
-    check_view_permission(employee_id)
-
-    report = get_report(report_id)
-
-    if report is None:
-        raise ValueError("Report does not exist.")
-
-    #Convert JSON back into a list
-    selected_fields = json.loads(report["ReportSelectedFields"])
+def _read_saved_report_fields(report):
+    try:
+        selected_fields = json.loads(report["ReportSelectedFields"] or "[]")
+    except json.JSONDecodeError as error:
+        raise ValueError("This report's saved fields could not be read.") from error
 
     validate_report(
         report["ReportName"],
@@ -293,6 +298,19 @@ def review_report(employee_id, report_id):
         report["ReportEndDate"],
         selected_fields
     )
+    return selected_fields
+
+
+#Review an existing report
+def review_report(employee_id, report_id):
+    check_view_permission(employee_id)
+
+    report = get_report(report_id)
+
+    if report is None:
+        raise ValueError("Report does not exist.")
+
+    selected_fields = _read_saved_report_fields(report)
 
     #Retrieve information for report preview
     report_data = select_report_data(
@@ -343,17 +361,18 @@ def edit_report(employee_id, report_id, report_name,
     return report_data
 
 
-#Export a report as CSV
-def export_report(employee_id, report_id):
+def get_exportable_report(employee_id, report_id):
     check_export_permission(employee_id)
 
     report = get_report(report_id)
     if report is None:
         raise ValueError("Report does not exist.")
+    return report, _read_saved_report_fields(report)
 
-    selected_fields = json.loads(report["ReportSelectedFields"] or "[]")
-    if not selected_fields:
-        raise ValueError("This report has no selected fields to export.")
+
+#Export a report as CSV
+def export_report(employee_id, report_id):
+    report, selected_fields = get_exportable_report(employee_id, report_id)
 
     report_data = select_report_data(
         report["ReportType"],
@@ -391,6 +410,13 @@ def record_export_time(employee_id, report_id, export_time=None):
 
     if export_time is None:
         export_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    else:
+        try:
+            export_time = datetime.strptime(
+                str(export_time), "%Y-%m-%d %H:%M:%S"
+            ).isoformat(sep=" ")
+        except ValueError as error:
+            raise ValueError("Export time must use the YYYY-MM-DD HH:MM:SS format.") from error
 
     updated = repository.update_export_time(
         report_id, export_time, employee_id
@@ -407,9 +433,7 @@ def record_export_time(employee_id, report_id, export_time=None):
 def remove_report(employee_id, report_id):
     check_view_permission(employee_id)
 
-    report = get_report(report_id)
-
-    if report is None:
+    if not delete_report(report_id):
         raise ValueError("Report does not exist.")
 
-    return delete_report(report_id)
+    return True
