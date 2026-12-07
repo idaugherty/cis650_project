@@ -10,6 +10,17 @@ with st.form("select_report_form"):
 
 if not (submitted or export_requested):
     st.stop()
+
+if export_requested:
+    if not employee_id.strip():
+        st.error("Employee ID is required to export reports.")
+        st.stop()
+    try:
+        services.check_export_permission(employee_id)
+    except PermissionError as error:
+        st.error(str(error))
+        st.stop()
+
 if not report_id:
     st.error("Report ID is required.")
     st.stop()
@@ -21,15 +32,10 @@ if submitted:
     st.table([dict(report_information)])
 
 if export_requested:
-    try:
-        csv_data = services.export_report(employee_id, report_id)
-    except PermissionError as error:
-        st.error(str(error))
-    else:
-        st.download_button(
-            "Download CSV",
-            data=csv_data,
-            file_name=f"report-{report_information['ReportID']}.csv",
-            mime="text/csv",
-            on_click="ignore",
-        )
+    st.download_button(
+        "Download CSV",
+        data=partial(services.export_report, employee_id, report_id),
+        file_name=f"report-{report_information['ReportID']}.csv",
+        mime="text/csv",
+        on_click="ignore",
+    )

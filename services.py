@@ -397,6 +397,7 @@ def record_export_time(employee_id, report_id, export_time=None):
     )
 
     if not updated:
+        check_export_permission(employee_id)
         raise ValueError("Export time could not be recorded.")
 
     return export_time
